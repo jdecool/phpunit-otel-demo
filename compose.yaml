@@ -1,0 +1,44 @@
+services:
+  php:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    # Stable hostname: without it, each `docker compose run --rm` creates a container
+    # with a random ID that ends up in the OTel `host.name` resource attribute. Every
+    # run then produces a distinct Prometheus series (OTLP cumulative counter keyed by
+    # host.name), kept for 5 min, so the dashboards' `sum()` add up all recent runs
+    # (e.g. 202 tests x 3 runs = 606). A stable hostname makes all runs share a single
+    # series so the counters reflect the current run.
+    hostname: phpunit-runner
+    working_dir: /Users/jdecool/Workspace/sandbox/phpunit-otel
+    volumes:
+      - .:/Users/jdecool/Workspace/sandbox/phpunit-otel
+      - /Users/jdecool/Workspace/external/flow:/Users/jdecool/Workspace/external/flow:ro
+    environment:
+      FLOW_PHPUNIT_OTEL_ENDPOINT: "http://otel-collector:4318"
+    depends_on:
+      - otel-collector
+    command: ["vendor/bin/phpunit"]
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.115.1
+    command: ["--config=/etc/otel-collector-config.yaml"]
+    volumes:
+      - ./docker/otel-collector-config.yaml:/etc/otel-collector-config.yaml:ro
+    ports:
+      - "4317:4317"   # OTLP gRPC
+      - "4318:4318"   # OTLP HTTP (used by phpunit.xml)
+      - "8889:8889"   # Prometheus endpoint for test metrics
+    depends_on:
+      - otel-lgtm
+
+  otel-lgtm:
+    image: grafana/otel-lgtm:0.28.0
+    environment:
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: "/otel-lgtm/grafana/conf/provisioning/dashboards/custom/phpunit-overview.json"
+    volumes:
+      - ./docker/grafana/provisioning/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/custom.yaml:ro
+      - ./docker/grafana/dashboards:/otel-lgtm/grafana/conf/provisioning/dashboards/custom:ro
+    ports:
+      - "3000:3000"   # Grafana UI -> http://localhost:3000
+      - "9090:9090"   # Internal Prometheus (query debugging)

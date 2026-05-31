@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+         cacheDirectory=".phpunit.cache"
+         failOnWarning="true"
+         failOnRisky="true"
+         beStrictAboutOutputDuringTests="true">
+    <testsuites>
+        <testsuite name="Unit">
+            <directory>tests</directory>
+        </testsuite>
+    </testsuites>
+    <php>
+        <ini name="memory_limit" value="4096M"/>
+    </php>
+    <source>
+        <include>
+            <directory>src</directory>
+        </include>
+    </source>
+    <extensions>
+        <bootstrap class="Flow\Bridge\PHPUnit\Telemetry\TelemetryExtension">
+            <parameter name="service_name" value="phpunit-otel-sandbox"/>
+            <parameter name="transport" value="curl"/>
+            <parameter name="endpoint" value="http://localhost:4318"/>
+            <parameter name="emit_traces" value="true"/>
+            <parameter name="emit_metrics" value="true"/>
+            <parameter name="emit_test_spans" value="true"/>
+            <parameter name="emit_test_case_spans" value="true"/>
+            <parameter name="curl_connect_timeout_ms" value="1000"/>
+            <parameter name="curl_timeout_ms" value="2000"/>
+        </bootstrap>
+    </extensions>
+</phpunit>

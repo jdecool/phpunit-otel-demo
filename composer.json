@@ -1,0 +1,39 @@
+{
+    "name": "sandbox/phpunit-otel",
+    "description": "Sample PHP library with a comprehensive PHPUnit test suite.",
+    "license": "MIT",
+    "type": "library",
+    "require": {
+        "php": ">=8.2"
+    },
+    "require-dev": {
+        "ergebnis/composer-normalize": "^2.52",
+        "flow-php/phpunit-telemetry-bridge": "1.x-dev@dev",
+        "flow-php/telemetry": "1.x-dev@dev",
+        "flow-php/telemetry-otlp-bridge": "1.x-dev@dev",
+        "phpunit/phpunit": "^13.0"
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "App\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "ergebnis/composer-normalize": true
+        },
+        "optimize-autoloader": true,
+        "sort-packages": true
+    },
+    "scripts": {
+        "test": "phpunit",
+        "test:coverage": "phpunit --coverage-text"
+    }
+}
